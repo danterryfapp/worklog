@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+<title>WorkLog</title>
+
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#0A0E1A" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="WorkLog" />
+<link rel="apple-touch-icon" href="icons/icon-180.png" />
+<link rel="icon" href="icons/icon-192.png" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; background: #0A0E1A; }
+  body { font-family: 'Inter', sans-serif; overscroll-behavior-y: none; }
+  #root { min-height: 100vh; }
+  .safe-top { padding-top: env(safe-area-inset-top); }
+  .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script>
+  function showError(text) {
+    if (document.getElementById('err')) return;
+    const d = document.createElement('div');
+    d.id = 'err';
+    Object.assign(d.style, {
+      position:'fixed', inset:'0', background:'#0A0E1A',
+      color:'#00E5FF', fontFamily:'monospace', fontSize:'13px',
+      padding:'24px', zIndex:'9999', overflow:'auto', whiteSpace:'pre-wrap'
+    });
+    d.textContent = 'Error:\n\n' + text;
+    document.body.appendChild(d);
+  }
+  window.addEventListener('error', e => showError(e.message + '\n' + (e.filename||'') + ':' + (e.lineno||'?')));
+  window.addEventListener('unhandledrejection', e => showError('Promise: ' + (e.reason?.message || e.reason)));
+</script>
+
+<script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.25.6/babel.min.js"></script>
+<script type="text/babel" data-presets="react" src="app.js"></script>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('service-worker.js').catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>
